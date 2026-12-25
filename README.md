@@ -3,29 +3,34 @@
 Also available as an interactive notebook on Kaggle: https://www.kaggle.com/code/tahsinbillah2k6/demand-forecasting
 
 Predicting weekly units sold at the store-product level, using the Analytics Vidhya
-JanataHack Demand Forecasting dataset (13,287 competition participants). Built as a
-portfolio project to demonstrate applied machine learning workflow, not just model fitting.
+JanataHack Demand Forecasting dataset.
 
-**Final model:** 76.80% R², 14.31 MAE — a 27.7% improvement over a naive last-week-again
-baseline — and 0.4247 RMSLE against the dataset's original competition scoring metric.
+**Status: these results are provisional.** Model, feature and encoding choices were made
+on the same 2013 data used for scoring, and one price feature averages over future dates.
+I am fixing both.
 
-## What's actually in here
+**Current model (2013, one week ahead):** R² 76.80%, MAE 14.31, RMSLE 0.4247.
+A naive last-week-again baseline has MAE 19.79.
 
-This isn't just "trained a model, got a score." Along the way I found and fixed two real
-bugs in my own evaluation pipeline:
-- A train/test leakage bug where I was unknowingly testing the model on data it had
-  already trained on (fake R² of 72.32%, corrected to an honest 66.74%).
-- A cross-validation fold-ordering bug in hyperparameter tuning, where `TimeSeriesSplit`
-  was silently splitting by product identity instead of by time.
+Each forecast uses the real sales of earlier weeks and assumes that the target week's
+price and promotions are already known.
 
-I also tested and rejected two ideas that seemed reasonable going in — one-hot encoding
-for store/product IDs, and a 50/50 ensemble blend — and explained why each one
-underperformed instead of just discarding them quietly. Full reasoning for all of this is
-in the notebook itself, as markdown cells alongside the code.
+## What's in here
 
-**Honest limitation:** the added trend features improved aggregate performance but made
-directional bias *worse* for my highest-volume, hardest-to-forecast stores — a reminder
-that an average improvement can still hide a worse outcome for the segment that matters most.
+I found and worked on two problems in my own evaluation:
+
+- A train/test leakage bug where I was testing the model on data it had trained on
+  (fake R² of 72.32%, corrected to 66.74% at that stage).
+- A cross-validation ordering bug where `TimeSeriesSplit` was splitting by product
+  instead of by time. Sorting by week reduced the problem, but folds can still cut a
+  week in half. This is being replaced.
+
+I also tried one-hot encoding for store/product IDs and a 50/50 ensemble blend. Neither
+helped on the 2013 data. Both comparisons need re-checking on proper validation folds.
+
+**Known limitation:** the final version has worse under-forecasting in some high-volume
+stores than the simpler one. I changed the target scale, encoding and features together,
+so I don't yet know which change caused it.
 
 ## Dataset
 
@@ -33,13 +38,9 @@ that an average improvement can still hide a worse outcome for the segment that 
 
 ## How to run
 
-Open `demand-forecasting.ipynb` on Kaggle, or download it and run locally — the first
-cell installs everything it needs and fetches the dataset automatically either way.
+Open `demand-forecasting.ipynb` on Kaggle, or download it and run it locally. The first
+cell installs the libraries and the notebook fetches the dataset automatically.
 
-## Setup
+To install the libraries yourself first:
 
-All required libraries are installed automatically by the first cell in the notebook — just open it and run everything top to bottom, no manual setup needed.
-
-If you'd rather install the libraries yourself first, or just want to see what's used:
-
-pip install -r requirements.txt
+    pip install -r requirements.txt
